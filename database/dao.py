@@ -10,14 +10,13 @@ class DAO:
     @staticmethod
     def get_all_stazioni():
         conn = DBConnect.get_connection()
+        result = []
+        if conn is None:
+            return result
+
         cursor = conn.cursor(dictionary=True)
         query = """SELECT * FROM stazione"""
         cursor.execute(query)
-
-        result = []
-
-        if conn is None:
-            return result
 
         for row in cursor:
             result.append(Stazione(**row))
@@ -26,25 +25,18 @@ class DAO:
         return result
 
     @staticmethod
-    def get_all_tratte():
+    def get_tratte_fino_anno(anno: int):
         conn = DBConnect.get_connection()
-        cursor = conn.cursor(dictionary=True)
-        query = """SELECT * FROM tratta"""
-        cursor.execute(query)
-
         result = []
-
         if conn is None:
             return result
+
+        cursor = conn.cursor(dictionary=True)
+        query = """SELECT * FROM tratta WHERE anno <= %s"""
+        cursor.execute(query, (anno,))
 
         for row in cursor:
             result.append(Tratta(**row))
         cursor.close()
         conn.close()
         return result
-
-
-
-
-
-
